@@ -153,13 +153,17 @@ class AdministradorUsuario extends conector
         $this->iniciarTransaccion();
         try {
             $this->preparar('UPDATE usuario SET contrasena = ? WHERE id = ?', [$hash, $id], 'si');
-            if ($this->filasAfectadas() !== 1) {
+
+            $resultado = $this->preparar('SELECT contrasena FROM usuario WHERE id = ?', [$id], 'i');
+            if (!$resultado instanceof mysqli_result) {
+                throw new RuntimeException('No se pudo verificar la contraseña almacenada.');
+            }
+            $fila = $resultado->fetch_assoc();
+            if ($fila === null) {
                 $this->revertirTransaccion();
                 return false;
             }
 
-            $resultado = $this->preparar('SELECT contrasena FROM usuario WHERE id = ?', [$id], 'i');
-            $fila = $resultado instanceof mysqli_result ? $resultado->fetch_assoc() : null;
             if (!hash_equals($hash, (string) ($fila['contrasena'] ?? ''))) {
                 throw new RuntimeException('El hash almacenado no coincide con el generado.');
             }

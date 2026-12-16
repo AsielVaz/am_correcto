@@ -88,9 +88,9 @@ class AdministradorUsuario extends conector
         if ($legacyValid || password_needs_rehash($hash, PASSWORD_DEFAULT)) {
 			try {
 				$this->preparar(
-					'UPDATE usuario SET contrasena = ? WHERE id = ?',
-					[password_hash((string) $pass, PASSWORD_DEFAULT), (int) $row['id']],
-					'si'
+					'UPDATE usuario SET contrasena = ? WHERE id = ? AND BINARY contrasena = ?',
+					[password_hash((string) $pass, PASSWORD_DEFAULT), (int) $row['id'], $hash],
+					'sis'
 				);
 			} catch (Throwable $exception) {
 				// La migración del hash es progresiva y nunca debe invalidar un acceso ya verificado.
@@ -146,9 +146,29 @@ class AdministradorUsuario extends conector
         $this->preparar('UPDATE usuario SET nombre = ?, apellido_paterno = ?, apellido_materno = ?, email = ?, permiso = ?, rol = ?, departamento = ?, activo = ? WHERE id = ?', [(string) $nombre, (string) $apellidoPaterno, (string) $apellidoMaterno, strtolower(trim((string) $email)), (string) $permisos, $this->normalizarRol((string) $rol), $departamento ?: null, (int) (bool) $activo, (int) $id]);
     }
 
-    public function actualizarContrasena($id, $contrasena): void
+    public function actualizarContrasena($id, $contrasena): bool
     {
-        $this->preparar('UPDATE usuario SET contrasena = ? WHERE id = ?', [password_hash((string) $contrasena, PASSWORD_DEFAULT), (int) $id], 'si');
+        $id = (int) $id;
+        $hash = password_hash((string) $contrasena, PASSWORD_DEFAULT);
+        $this->iniciarTransaccion();
+        try {
+            $this->preparar('UPDATE usuario SET contrasena = ? WHERE id = ?', [$hash, $id], 'si');
+            if ($this->filasAfectadas() !== 1) {
+                $this->revertirTransaccion();
+                return false;
+            }
+
+            $resultado = $this->preparar('SELECT contrasena FROM usuario WHERE id = ?', [$id], 'i');
+            $fila = $resultado instanceof mysqli_result ? $resultado->fetch_assoc() : null;
+            if (!hash_equals($hash, (string) ($fila['contrasena'] ?? ''))) {
+                throw new RuntimeException('El hash almacenado no coincide con el generado.');
+            }
+            $this->confirmarTransaccion();
+            return true;
+        } catch (Throwable $exception) {
+            $this->revertirTransaccion();
+            throw $exception;
+        }
     }
 
     public function actualizarDireccion($id, $email, $calle, $ciudad, $pais, $direccion): void

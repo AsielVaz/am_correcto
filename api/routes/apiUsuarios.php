@@ -224,7 +224,10 @@ function procesarActualizacionContrasena()
   $pass = $validarCaracteres->validarContrasena($_POST['pass']);
   if ($pass) {
     $admin = new AdministradorUsuario();
-    $admin->actualizarContrasena($id, $pass);
+    if (!$admin->actualizarContrasena($id, $pass)) {
+      echo "0";
+      return;
+    }
     $admin->mataToken($token);
     echo "1";
   } else {
@@ -237,23 +240,30 @@ function procesarCambioContrasenaAdmin()
   $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1]
   ]);
-  $pass = (string) ($_POST['pass'] ?? '');
+  $pass = $_POST['pass'] ?? '';
 
   if (!$id) {
     respondWithError(422, 'Usuario inválido.');
   }
-  if (strlen($pass) < 6) {
+  if (!is_string($pass) || strlen($pass) < 6) {
     respondWithError(422, 'La contraseña debe tener al menos 6 caracteres.');
   }
-
-  $admin = new AdministradorUsuario();
-  $usuario = $admin->dameUsuarioId($id);
-  if ($usuario->id <= 0) {
-    respondWithError(404, 'El usuario no existe.');
+  if (strlen($pass) > 72 || str_contains($pass, "\0")) {
+    respondWithError(422, 'La contraseña supera el límite de 72 bytes o contiene caracteres no admitidos.');
   }
 
-  $admin->actualizarContrasena($id, $pass);
-  echo json_encode(['success' => true]);
+  try {
+    $admin = new AdministradorUsuario();
+    if (!$admin->actualizarContrasena($id, $pass)) {
+      respondWithError(404, 'El usuario no existe.');
+    }
+    $loginLog = new AdminLoginLog();
+    $loginLog->registrar($id, $_SERVER['REMOTE_ADDR'] ?? '', 1, 'password_reset');
+    echo json_encode(['success' => true]);
+  } catch (Throwable $exception) {
+    error_log('Password update failed: ' . $exception->getMessage());
+    respondWithError(500, 'No se pudo guardar la contraseña. Contacta al administrador.');
+  }
 }
 
 function procesarActualizacionDireccion()

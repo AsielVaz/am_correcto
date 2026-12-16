@@ -40,7 +40,7 @@ class AdministradorUsuario extends conector
     public function insertaUsuario($nombre, $apellidoPaterno, $apellidoMaterno, $email, $contrasena, $telefono, $calle, $ciudad, $pais, $direccion, $tipoUsuario, $rol, $departamento, $empleado, $guid, $permisos): void
     {
         $sql = 'INSERT INTO usuario (nombre, apellido_paterno, apellido_materno, email, contrasena, telefono, calle, ciudad, pais, direccion, tipo_usuario, rol, departamento, empleado, token_administrador, permiso) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-        $this->preparar($sql, [
+        $this->guardarConCorreo($email, null, $sql, [
             (string) $nombre, (string) $apellidoPaterno, (string) $apellidoMaterno,
             strtolower(trim((string) $email)), password_hash((string) $contrasena, PASSWORD_DEFAULT),
             (string) $telefono, (string) $calle, (string) $ciudad, (string) $pais, (string) $direccion,
@@ -67,32 +67,73 @@ class AdministradorUsuario extends conector
         return $item;
     }
 
-    public function dameUsuario($email, $pass): Usuario
+    private static function coincideContrasena(string $pass, string $hash): bool
     {
-        $result = $this->preparar('SELECT ' . self::SELECT_COLUMNS . ' FROM usuario WHERE email = ? LIMIT 1', [strtolower(trim((string) $email))], 's');
-        if (!$result instanceof mysqli_result || !($row = $result->fetch_assoc())) {
-            return new Usuario();
+        if (strlen($hash) === 40) {
+            return hash_equals(strtolower($hash), sha1($pass));
         }
+        $info = password_get_info($hash);
+        if ($info['algoName'] === 'bcrypt' && strlen($pass) > 72) {
+            return false;
+        }
+        return $info['algo'] !== null && password_verify($pass, $hash);
+    }
 
-        $hash = (string) ($row['contrasena'] ?? '');
-        $legacyValid = strlen($hash) === 40 && hash_equals($hash, sha1((string) $pass));
-        $modernValid = password_get_info($hash)['algo'] !== null && password_verify((string) $pass, $hash);
-        if (!$legacyValid && !$modernValid) {
+    public function dameUsuario(string $email, string $pass): Usuario
+    {
+        if ($pass === '' || str_contains($pass, "\0") || trim($email) === '') {
             return new Usuario();
         }
-        if ((int) ($row['activo'] ?? 1) === 0) {
+        $result = $this->preparar('SELECT ' . self::SELECT_COLUMNS . ' FROM usuario WHERE TRIM(email) = ? ORDER BY id', [strtolower(trim($email))], 's');
+        $coincidencia = null;
+        while ($row = $result->fetch_assoc()) {
+            if (!self::coincideContrasena($pass, (string) $row['contrasena'])) {
+                continue;
+            }
+            // Un correo heredado puede estar repetido. Nunca elegir una cuenta por el orden de las filas.
+            if ($coincidencia !== null) {
+                return new Usuario();
+            }
+            $coincidencia = $row;
+        }
+        if ($coincidencia === null) {
+            return new Usuario();
+        }
+        if ((int) ($coincidencia['activo'] ?? 1) === 0) {
             $inactive = new Usuario();
             $inactive->id = -1;
             return $inactive;
         }
-        return $this->hidratar($row);
+        return $this->hidratar($coincidencia);
     }
 
-    public function existeUsuario($email): int|false
+    /** @return list<int> */
+    public function idsPorCorreo(string $email, bool $bloquear = false): array
     {
-        $result = $this->preparar('SELECT id FROM usuario WHERE email = ? LIMIT 1', [strtolower(trim((string) $email))], 's');
-        $row = $result instanceof mysqli_result ? $result->fetch_assoc() : null;
-        return $row ? (int) $row['id'] : false;
+        $sql = 'SELECT id FROM usuario WHERE TRIM(email) = ? ORDER BY id' . ($bloquear ? ' FOR UPDATE' : '');
+        $result = $this->preparar($sql, [strtolower(trim($email))], 's');
+        $ids = [];
+        while ($row = $result->fetch_assoc()) {
+            $ids[] = (int) $row['id'];
+        }
+        return $ids;
+    }
+
+    private function guardarConCorreo(string $email, ?int $id, string $sql, array $params): void
+    {
+        $this->iniciarTransaccion();
+        try {
+            $ids = $this->idsPorCorreo($email, true);
+            // Permitir editar datos de una cuenta heredada sin crear nuevos duplicados.
+            if ($ids && !in_array($id, $ids, true)) {
+                throw new DomainException('Ya existe una cuenta con este correo. Usa un correo distinto.');
+            }
+            $this->preparar($sql, $params);
+            $this->confirmarTransaccion();
+        } catch (Throwable $exception) {
+            $this->revertirTransaccion();
+            throw $exception;
+        }
     }
 
     public function mataToken($token): void
@@ -131,15 +172,37 @@ class AdministradorUsuario extends conector
 
     public function actualizarUsuario($id, $nombre, $apellidoPaterno, $apellidoMaterno, $email, $telefono, $calle, $ciudad, $pais, $direccion, $permisos, $rol, $departamento, $activo = 1): void
     {
-        $this->preparar('UPDATE usuario SET nombre = ?, apellido_paterno = ?, apellido_materno = ?, email = ?, permiso = ?, rol = ?, departamento = ?, activo = ? WHERE id = ?', [(string) $nombre, (string) $apellidoPaterno, (string) $apellidoMaterno, strtolower(trim((string) $email)), (string) $permisos, $this->normalizarRol((string) $rol), $departamento ?: null, (int) (bool) $activo, (int) $id]);
+        $this->guardarConCorreo($email, (int) $id,
+            'UPDATE usuario SET nombre = ?, apellido_paterno = COALESCE(?, apellido_paterno),
+             apellido_materno = COALESCE(?, apellido_materno), email = ?, permiso = ?, rol = ?,
+             departamento = ?, activo = ? WHERE id = ?',
+            [(string) $nombre, $apellidoPaterno, $apellidoMaterno, strtolower(trim($email)), (string) $permisos,
+             $this->normalizarRol((string) $rol), $departamento ?: null, (int) (bool) $activo, (int) $id]
+        );
     }
 
-    public function actualizarContrasena($id, $contrasena): bool
+    public function actualizarContrasena(int $id, string $contrasena, ?string $tokenRecuperacion = null): bool
     {
-        $id = (int) $id;
-        $hash = password_hash((string) $contrasena, PASSWORD_DEFAULT);
+        $hash = password_hash($contrasena, PASSWORD_DEFAULT);
         $this->iniciarTransaccion();
         try {
+            if ($tokenRecuperacion !== null) {
+                $token = $this->preparar('SELECT token FROM recuperacion WHERE id_usuario = ? AND token = ? FOR UPDATE', [$id, $tokenRecuperacion], 'is')->fetch_assoc();
+                if (!$token || !hash_equals($token['token'], $tokenRecuperacion)) {
+                    $this->revertirTransaccion();
+                    return false;
+                }
+                $this->mataToken($tokenRecuperacion);
+            }
+            $otras = $this->preparar(
+                'SELECT contrasena FROM usuario WHERE TRIM(email) = (SELECT TRIM(email) FROM usuario WHERE id = ?) AND id <> ? FOR UPDATE',
+                [$id, $id], 'ii'
+            );
+            while ($otra = $otras->fetch_assoc()) {
+                if (self::coincideContrasena($contrasena, (string) $otra['contrasena'])) {
+                    throw new DomainException('Hay varias cuentas con este correo. Asigna un correo distinto a esta cuenta o elige otra contraseña.');
+                }
+            }
             $this->preparar('UPDATE usuario SET contrasena = ? WHERE id = ?', [$hash, $id], 'si');
 
             $resultado = $this->preparar('SELECT contrasena FROM usuario WHERE id = ?', [$id], 'i');
@@ -165,7 +228,7 @@ class AdministradorUsuario extends conector
 
     public function actualizarDireccion($id, $email, $calle, $ciudad, $pais, $direccion): void
     {
-        $this->preparar('UPDATE usuario SET calle = ?, email = ?, ciudad = ?, pais = ?, direccion = ? WHERE id = ?', [(string) $calle, strtolower(trim((string) $email)), (string) $ciudad, (string) $pais, (string) $direccion, (int) $id], 'sssssi');
+        $this->guardarConCorreo($email, (int) $id, 'UPDATE usuario SET calle = ?, email = ?, ciudad = ?, pais = ?, direccion = ? WHERE id = ?', [(string) $calle, strtolower(trim($email)), (string) $ciudad, (string) $pais, (string) $direccion, (int) $id]);
     }
 
     public function asignarImagen($id, $imagen): void

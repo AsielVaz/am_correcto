@@ -57,4 +57,4 @@ require_once dirname(__DIR__) . '/utils/routes.php';
 
     <!-- START Wrapper -->
     <div class="app-wrapper">
-        <?php include __DIR__ . '../../components/topbar.php'; ?>
+        <?php include __DIR__ . '/topbar.php'; ?>

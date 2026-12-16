@@ -273,6 +273,29 @@ body::after {
 	box-shadow: 0 10px 24px rgba(var(--glass-primary-rgb), 0.24);
 }
 
+#loginForm .btn-dark,
+[data-requires="admin"] .btn-primary {
+	color: #fff;
+	background: linear-gradient(135deg, #5448ce, #176b99) !important;
+}
+
+#loginForm .form-control::placeholder,
+#search-input::placeholder {
+	color: var(--glass-text);
+	opacity: 0.75;
+}
+
+.app-topbar .topbar-button,
+#loginForm .form-label {
+	color: var(--glass-text) !important;
+}
+
+#btnNuevoUsuario {
+	background: #107443;
+	border-color: #107443;
+	color: #fff;
+}
+
 .glass-ripple {
 	position: absolute;
 	border-radius: 50%;

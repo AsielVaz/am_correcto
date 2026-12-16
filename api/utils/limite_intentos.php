@@ -7,25 +7,27 @@ class LimiteIntentos extends conector
 	private int $maxIntentosIp = 25;
 	private int $minutos = 60;
 
-    public function excedido($usuario, $ip)
+    public function excedido(array $usuarios, string $ip): bool
     {
 		try {
-			$usuario = (int) $usuario;
+			// Los intentos fallidos se atribuyen al correo, incluso si hay varios IDs heredados.
+			$ids = $usuarios ?: [0];
+			$marcas = implode(',', array_fill(0, count($ids), '?'));
 			$sql = "SELECT
-				SUM(CASE WHEN usuario = ? AND id > COALESCE((
+				SUM(CASE WHEN usuario IN ($marcas) AND id > COALESCE((
 					SELECT MAX(id) FROM login_log
-					WHERE usuario = ? AND evento = 'password_reset' AND exito = 1
+					WHERE usuario IN ($marcas) AND evento = 'password_reset' AND exito = 1
 				), 0) THEN 1 ELSE 0 END) AS total_usuario,
 				SUM(CASE WHEN ip = ? THEN 1 ELSE 0 END) AS total_ip
 				FROM login_log
 				WHERE exito = 0
 				AND (evento IS NULL OR evento <> 'ban')
 				AND fecha > (NOW() - INTERVAL {$this->minutos} MINUTE)";
-			$res = $this->preparar($sql, [$usuario, $usuario, (string) $ip], 'iis');
+			$res = $this->preparar($sql, [...$ids, ...$ids, $ip]);
 			if ($res instanceof mysqli_result && ($row = $res->fetch_assoc())) {
 				$totalUsuario = (int) ($row['total_usuario'] ?? 0);
 				$totalIp = (int) ($row['total_ip'] ?? 0);
-				return ($usuario > 0 && $totalUsuario >= $this->maxIntentosUsuario)
+				return ($usuarios !== [] && $totalUsuario >= $this->maxIntentosUsuario)
 					|| $totalIp >= $this->maxIntentosIp;
 			}
 		} catch (Throwable $exception) {

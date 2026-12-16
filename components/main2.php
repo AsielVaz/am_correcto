@@ -55,7 +55,7 @@ require_once dirname(__DIR__) . '/utils/routes.php';
                 height: 100%;
                 margin: 0;
                 padding: 0;
-                overflow: hidden;
+                overflow-x: hidden;
             }
 
             .bg-animated {
@@ -229,10 +229,20 @@ require_once dirname(__DIR__) . '/utils/routes.php';
                 gatherStep = 0;
             }
 
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let animationFrame;
             function animate() {
+                if (reducedMotion.matches) {
+                    ctx.clearRect(0, 0, w, h);
+                    return;
+                }
                 updateNodes();
                 drawNodes();
-                requestAnimationFrame(animate);
+                animationFrame = requestAnimationFrame(animate);
             }
+            reducedMotion.addEventListener('change', () => {
+                cancelAnimationFrame(animationFrame);
+                animate();
+            });
             animate();
         </script>

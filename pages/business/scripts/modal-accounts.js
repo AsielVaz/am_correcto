@@ -171,7 +171,10 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 		document.getElementById('inputIdEmpresaCuenta').value = idEmpresa;
 	});
-	// Delegación de evento para eliminar cuenta usando modal de confirmación
+	// En la vista con confirmación compartida, manage.js ya gestiona las acciones de la tabla.
+	const confirmButton = document.getElementById('btnConfirmDeleteCuenta');
+	if (!confirmButton || !document.getElementById('modalConfirmDeleteCuenta')) return;
+
 	let deleteCuentaParams = null;
 
 	function mostrarModalConfirmacionCuenta(idCuenta, idEmpresa) {
@@ -241,7 +244,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	});
 
-	document.getElementById('btnConfirmDeleteCuenta').addEventListener('click', async function () {
+	confirmButton.addEventListener('click', async function () {
 		if (!hasWritePermissions()) {
 			alert('No tienes permisos para realizar esta acción.');
 			return;

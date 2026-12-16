@@ -17,7 +17,7 @@ include '../../components/main.php';
                     <h4 class="card-title mb-0">Administrar usuarios</h4>
                     <div class="d-flex align-items-center flex-wrap gap-2">
                         <form class="d-flex" id="search-form" onsubmit="return false;">
-                            <input type="search" class="form-control form-control-md rounded-pill me-2" id="search-input" placeholder="Buscar..." style="max-width:320px;">
+                            <input type="search" class="form-control form-control-md rounded-pill me-2" id="search-input" aria-label="Buscar usuarios" placeholder="Buscar..." style="max-width:320px;">
                             <button class="btn btn-primary btn-sm rounded-pill d-flex align-items-center gap-1" type="submit">
                                 <i class="bx bx-search"></i>
                                 Buscar
@@ -35,17 +35,17 @@ include '../../components/main.php';
                     <table class="principal table table-hover align-middle mb-0" id="accounts-table" style="position: relative; table-layout: fixed; width: 100%;">
                         <thead class="users-table-head">
                             <tr>
-                                <th class="text-center" style="width: 12%;"><span class="heading-label">Nombre</span></th>
-                                <th class="text-center" style="width: 12%;"><span class="heading-label">Email</span></th>
-                                <th class="text-center" style="width: 12%;"><span class="heading-label">Rol</span></th>
-                                <th class="text-center" style="width: 12%;"><span class="heading-label">Departamento</span></th>
-                                <th class="text-center" style="width: 8%;"><span class="heading-label">Estado</span></th>
+                                <th class="text-center" style="width: 24%;"><span class="heading-label">Nombre</span></th>
+                                <th class="text-center" style="width: 24%;"><span class="heading-label">Email</span></th>
+                                <th class="text-center" style="width: 14%;"><span class="heading-label">Rol</span></th>
+                                <th class="text-center" style="width: 16%;"><span class="heading-label">Departamento</span></th>
+                                <th class="text-center" style="width: 10%;"><span class="heading-label">Estado</span></th>
                                 <th class="text-center" style="width: 12%;"><span class="heading-label">Acciones</span></th>
                             </tr>
                         </thead>
                         <tbody id="accounts-tbody">
                             <tr>
-                                <td colspan="7" class="text-center loading-text">Cargando...</td>
+                                <td colspan="6" class="text-center loading-text">Cargando...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -64,7 +64,7 @@ include '../../components/main.php';
             <div class="modal fade" id="modalNuevoUsuario" tabindex="-1" aria-labelledby="modalNuevoUsuarioLabel" aria-hidden="true" data-requires="admin">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
-                        <form id="formNuevoUsuario" autocomplete="off" data-requires="admin" data-permission-mode="disable">
+                        <form id="formNuevoUsuario" method="post" autocomplete="off" data-requires="admin" data-permission-mode="disable">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="modalNuevoUsuarioLabel"><i class="bx bx-user-plus me-2"></i>Nuevo usuario</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -74,11 +74,11 @@ include '../../components/main.php';
                                 <div class="row g-2">
                                     <div class="col-md-6">
                                         <label for="nuevoUsuarioNombre" class="form-label">Nombre</label>
-                                        <input type="text" class="form-control" id="nuevoUsuarioNombre" name="nombre" required maxlength="80">
+                                        <input type="text" class="form-control" id="nuevoUsuarioNombre" name="nombre" required maxlength="45">
                                     </div>
                                     <div class="col-md-6">
                                         <label for="nuevoUsuarioEmail" class="form-label">Email</label>
-                                        <input type="email" class="form-control" id="nuevoUsuarioEmail" name="email" required maxlength="120">
+                                        <input type="email" class="form-control" id="nuevoUsuarioEmail" name="email" required maxlength="45">
                                     </div>
                                     <div class="col-md-6">
                                         <label for="nuevoUsuarioRol" class="form-label">Rol</label>
@@ -102,7 +102,8 @@ include '../../components/main.php';
                                     </div>
                                     <div class="col-md-6">
                                         <label for="nuevoUsuarioPass" class="form-label">Contraseña</label>
-                                        <input type="password" class="form-control" id="nuevoUsuarioPass" name="pass" required minlength="6">
+                                        <input type="password" class="form-control" id="nuevoUsuarioPass" name="pass" autocomplete="new-password" aria-describedby="nuevoPassHelp" required minlength="6">
+                                        <div id="nuevoPassHelp" class="form-text">Mínimo 6 caracteres y máximo 72 bytes.</div>
                                     </div>
                                 </div>
                             </div>
@@ -119,7 +120,7 @@ include '../../components/main.php';
             <div class="modal fade" id="modalEditarUsuario" tabindex="-1" aria-labelledby="modalEditarUsuarioLabel" aria-hidden="true" data-requires="admin">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
-                        <form id="formEditarUsuario" autocomplete="off" data-requires="admin" data-permission-mode="disable">
+                        <form id="formEditarUsuario" method="post" autocomplete="off" data-requires="admin" data-permission-mode="disable">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="modalEditarUsuarioLabel"><i class="bx bx-edit-alt me-2"></i>Editar usuario</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -130,11 +131,11 @@ include '../../components/main.php';
                                 <div class="row g-2">
                                     <div class="col-md-6">
                                         <label for="editarUsuarioNombre" class="form-label">Nombre</label>
-                                        <input type="text" class="form-control" id="editarUsuarioNombre" name="nombre" required maxlength="80">
+                                        <input type="text" class="form-control" id="editarUsuarioNombre" name="nombre" required maxlength="45">
                                     </div>
                                     <div class="col-md-6">
                                         <label for="editarUsuarioEmail" class="form-label">Email</label>
-                                        <input type="email" class="form-control" id="editarUsuarioEmail" name="email" required maxlength="120">
+                                        <input type="email" class="form-control" id="editarUsuarioEmail" name="email" required maxlength="45">
                                     </div>
                                     <div class="col-md-6">
                                         <label for="editarUsuarioRol" class="form-label">Rol</label>
@@ -178,7 +179,7 @@ include '../../components/main.php';
             <div class="modal fade" id="modalCambiarContrasena" tabindex="-1" aria-labelledby="modalCambiarContrasenaLabel" aria-hidden="true" data-requires="admin">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
-                        <form id="formCambiarContrasena" autocomplete="off" data-requires="admin" data-permission-mode="disable">
+                        <form id="formCambiarContrasena" method="post" autocomplete="off" data-requires="admin" data-permission-mode="disable">
                             <div class="modal-header">
                                 <div>
                                     <h5 class="modal-title" id="modalCambiarContrasenaLabel"><i class="bx bx-key me-2"></i>Cambiar contraseña</h5>
@@ -197,7 +198,7 @@ include '../../components/main.php';
                                             <i class="bx bx-show" aria-hidden="true"></i>
                                         </button>
                                     </div>
-                                    <div id="passwordHelp" class="form-text">Usa al menos 6 caracteres.</div>
+                                    <div id="passwordHelp" class="form-text">Mínimo 6 caracteres y máximo 72 bytes. Los espacios cuentan.</div>
                                 </div>
                                 <div>
                                     <label for="confirmarContrasena" class="form-label">Confirmar contraseña</label>

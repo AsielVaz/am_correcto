@@ -8,7 +8,7 @@
                         <img src="<?php echo assetsUrl('images/logos/Logo-Codigo-Chips.png'); ?>" alt="Logo light" class="img-fluid p-1 rounded logo-light" style="max-width: 64px; display: none;">
                         <img src="<?php echo assetsUrl('images/logos/Logo-Codigo-Chips-Invertido.png'); ?>" alt="Logo dark" class="img-fluid p-1 rounded logo-dark" style="max-width: 64px; display: none;">
                     </span>
-                    <span class="d-flex flex-column lh-1">
+                    <span class="d-none d-sm-flex flex-column lh-1">
                         <span class="fw-semibold text-dark">Código & Chips</span>
                         <small class="text-muted"><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) : ''; ?></small>
                     </span>
@@ -17,20 +17,20 @@
                 <div class="d-flex align-items-center justify-content-end gap-2">
                     <!-- Theme Color (Light/Dark) -->
                     <div class="topbar-item">
-                        <button type="button" class="topbar-button rounded-pill px-3 py-2 shadow-sm" id="light-dark-mode">
-                            <iconify-icon icon="solar:moon-outline" class="fs-20 align-middle light-mode"></iconify-icon>
-                            <iconify-icon icon="solar:sun-2-outline" class="fs-20 align-middle dark-mode"></iconify-icon>
+                        <button type="button" class="topbar-button rounded-pill px-2 px-sm-3 py-2 shadow-sm" id="light-dark-mode" aria-label="Cambiar tema">
+                            <i class="bx bx-moon fs-20 align-middle light-mode" aria-hidden="true"></i>
+                            <i class="bx bx-sun fs-20 align-middle dark-mode" aria-hidden="true"></i>
                         </button>
                     </div>
 
                     <!-- User -->
                     <div class="dropdown topbar-item">
-                        <a type="button" class="topbar-button d-flex align-items-center rounded-pill px-3 py-2 shadow-sm" id="page-header-user-dropdown"
+                        <button type="button" class="topbar-button d-flex align-items-center rounded-pill px-2 px-sm-3 py-2 shadow-sm" id="page-header-user-dropdown"
                             data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <iconify-icon icon="solar:user-circle-bold" class="fs-20 align-middle me-2"></iconify-icon>
+                            <i class="bx bxs-user-circle fs-20 align-middle me-2" aria-hidden="true"></i>
                             <span class="fw-semibold">Cuenta</span>
-                            <iconify-icon icon="solar:alt-arrow-down-linear" class="fs-16 ms-1"></iconify-icon>
-                        </a>
+                            <i class="bx bx-chevron-down fs-16 ms-1" aria-hidden="true"></i>
+                        </button>
                         <div class="dropdown-menu dropdown-menu-end shadow rounded-3 border-0 py-2">
                             <!-- item-->
                             <h6 class="dropdown-header text-secondary">
@@ -104,7 +104,7 @@
         applyManageUsersVisibility();
         window.addEventListener('permissions:updated', applyManageUsersVisibility);
 
-        // Poblar saludo con primer nombre y correo desde el token JWT del almacenamiento local
+        // Mostrar los datos de la sesión de esta pestaña.
         const decodeJwtPayload = (token) => {
             if (!token || typeof token !== 'string') return null;
             const parts = token.split('.');
@@ -130,7 +130,7 @@
         };
 
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const payload = decodeJwtPayload(token) || {};
             const possibleId = payload && (payload.id ?? payload.userId ?? payload.user_id ?? payload.usuarioId ?? payload.usuario_id ?? null);
             let resolvedUserId = null;

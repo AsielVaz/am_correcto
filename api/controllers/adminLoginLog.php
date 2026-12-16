@@ -1,5 +1,5 @@
 <?php
-include_once("../config/conectorBD.php");
+require_once __DIR__ . '/../config/conectorBD.php';
 class AdminLoginLog extends conector
 {
 	public function registrar($usuario, $ip, $exito, $evento = null): bool

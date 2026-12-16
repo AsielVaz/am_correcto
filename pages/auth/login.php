@@ -40,16 +40,16 @@ include "../../components/main2.php";
                                 <p class="text-muted">Inicia sesión en tu cuenta para continuar</p>
                             </div>
                             <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
-                            <form id="loginForm" class="mt-4" autocomplete="off">
+                            <form id="loginForm" class="mt-4" method="post">
                                 <div class="mb-3">
-                                    <label for="user" class="form-label">Usuario</label>
-                                    <input type="text" class="form-control" id="user" placeholder="Ingresa tu usuario" required>
+                                    <label for="user" class="form-label">Correo electrónico</label>
+                                    <input type="text" class="form-control" id="user" inputmode="email" autocomplete="username" placeholder="Ingresa tu correo" required>
                                 </div>
                                 <div class="mb-3">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <label for="password" class="form-label">Contraseña</label>
                                     </div>
-                                    <input type="password" class="form-control" id="password" placeholder="Ingresa tu contraseña" required>
+                                    <input type="password" class="form-control" id="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required>
                                 </div>
                                 <div class="d-grid">
                                     <button class="btn btn-dark btn-lg fw-medium" type="submit">Iniciar Sesión</button>
@@ -96,16 +96,15 @@ include "../../components/main2.php";
 										throw new Error(data.error || 'No fue posible iniciar sesión.');
 									}
                                     if (data && data.token) {
-                                        // Guardar token y expiración en localStorage
                                         sessionStorage.setItem('token', data.token);
                                         sessionStorage.setItem('expire', data.expire);
+                                        sessionStorage.setItem('departamento', data.departamento || '');
                                         if (data.rol) {
                                             sessionStorage.setItem('role', data.rol);
                                             if (typeof window.refreshAppPermissions === 'function') {
-                                                window.refreshAppPermissions(data.rol);
+                                                window.refreshAppPermissions(data.rol, data.departamento);
                                             }
                                         }
-                                        // Puedes guardar otros datos si lo necesitas
                                         window.location.href = '<?php echo url("/pages/business/manage.php"); ?>';
                                     } else if (data && data.error) {
                                         loginError.textContent = data.error;

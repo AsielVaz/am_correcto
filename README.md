@@ -43,6 +43,12 @@ La interfaz utiliza `assets/js/permissions.js` para ocultar o deshabilitar contr
 
 Las altas y los cambios explícitos de contraseña usan `password_hash`. El inicio de sesión valida hashes modernos y SHA-1 heredados, y conserva el hash almacenado.
 
+Las contraseñas nuevas requieren al menos 6 caracteres y admiten hasta 72 bytes. Se conservan los espacios iniciales y finales. Al crear una cuenta o cambiar su correo, se comprueba que el correo no esté asignado a otra cuenta.
+
+Si varias cuentas heredadas comparten un correo, se concede acceso únicamente cuando la contraseña identifica una sola cuenta y esta está activa. En caso de ambigüedad, un administrador puede asignar correos distintos desde **Administrar usuarios**. Los intentos fallidos se cuentan por correo y por IP. El cambio de contraseña reinicia el contador del correo y conserva el límite por IP.
+
+La prueba `php tests/usuario_login.php` usa usuarios ficticios en memoria y no se conecta a MySQL.
+
 ## Consulta de registros
 
 La pantalla principal presenta información en una tabla con búsqueda y paginación. Los datos básicos se cargan desde la API; las secciones relacionadas se consultan al abrir sus modales y se almacenan temporalmente en una caché del navegador.

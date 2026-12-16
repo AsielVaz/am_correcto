@@ -63,18 +63,18 @@ function renderUsersTable(data) {
 	});
 	currentUsers = list;
 	if (!list.length) {
-		tbody.innerHTML = '<tr><td colspan="7" class="text-center">Sin resultados</td></tr>';
+		tbody.innerHTML = '<tr><td colspan="6" class="text-center">Sin resultados</td></tr>';
 		return;
 	}
 	list.forEach((row) => {
 		const tr = document.createElement('tr');
 		tr.innerHTML = `
-			   <td class='py-2 px-2'>${row.nombre || ''}</td>
-			   <td class='py-2 px-2'>${row.email || ''}</td>
-			   <td class='py-2 px-2 text-center'>${row.rol || row.tipoUsuario || ''}</td>
-			   <td class='py-2 px-2 text-center'>${row.departamento ? row.departamento : 'Sin departamento'}</td>
+			   <td class='py-2 px-2'></td>
+			   <td class='py-2 px-2'></td>
+			   <td class='py-2 px-2 text-center'></td>
+			   <td class='py-2 px-2 text-center'></td>
 			   <td class='py-2 px-2 text-center'>
-				   <span class="user-status-circle" style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${
+				   <span class="user-status-circle" role="img" style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${
 						row.activo === false || row.activo === 0 || row.activo === '0' ? '#e74c3c' : '#27ae60'
 					};"></span>
 			   </td>
@@ -93,6 +93,11 @@ function renderUsersTable(data) {
 				   </div>
 			   </td>
 		   `;
+		tr.cells[0].textContent = getSortableName(row);
+		tr.cells[1].textContent = row.email || '';
+		tr.cells[2].textContent = row.rol || row.tipoUsuario || '';
+		tr.cells[3].textContent = row.departamento || 'Sin departamento';
+		tr.querySelector('.user-status-circle').setAttribute('aria-label', Number(row.activo) ? 'Activo' : 'Inactivo');
 		tbody.appendChild(tr);
 	});
 }
@@ -157,16 +162,17 @@ async function loadUsers(page = 1) {
 	let url = `../../api/routes/apiUsuariosListado.php?page=${page}&limit=${limit}`;
 	if (search) url += `&search=${encodeURIComponent(search)}`;
 	const tbody = document.getElementById('accounts-tbody');
-	tbody.innerHTML = '<tr><td colspan="7" class="text-center">Cargando...</td></tr>';
+	tbody.innerHTML = '<tr><td colspan="6" class="text-center">Cargando...</td></tr>';
 	try {
 		const res = await fetch(url);
 		const data = await res.json();
+		if (!res.ok || !Array.isArray(data.data)) throw new Error('No se pudo cargar la lista de usuarios.');
 		currentPage = data.page || 1;
 		renderUsersTable(data.data);
 		renderPagination(data.page, data.pages);
 		renderInfo(data.page, data.total, data.limit);
 	} catch (e) {
-		tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Error al cargar datos</td></tr>';
+		tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error al cargar datos</td></tr>';
 	}
 }
 
@@ -214,7 +220,7 @@ function initializeAdminPage() {
 			// Si hay menos de 3 caracteres, limpiar la tabla
 			const tbody = document.getElementById('accounts-tbody');
 			tbody.innerHTML =
-				'<tr><td colspan="7" class="text-center align-middle">Escribe al menos 3 caracteres para buscar</td></tr>';
+				'<tr><td colspan="6" class="text-center align-middle">Escribe al menos 3 caracteres para buscar</td></tr>';
 		}
 	});
 	bindNewUserModalHandlers();
@@ -315,7 +321,7 @@ function bindNewUserModalHandlers() {
 			return;
 		}
 
-		const requiredFields = ['nombre', 'appat', 'email', 'pass'];
+		const requiredFields = ['nombre', 'email'];
 		for (const field of requiredFields) {
 			const input = newUserForm.querySelector(`[name="${field}"]`);
 			if (input) {
@@ -354,14 +360,8 @@ function bindNewUserModalHandlers() {
 				body: formData,
 			});
 
-			const text = await response.text();
-			const trimmed = text ? text.trim() : '';
-
-			if (!response.ok) {
-				throw new Error(trimmed || 'Error en la respuesta del servidor');
-			}
-
-			if (trimmed === '1') {
+			const data = await response.json().catch(() => null);
+			if (response.ok && data === 1) {
 				const modalInstance =
 					bootstrap.Modal.getInstance(newUserModalEl) || new bootstrap.Modal(newUserModalEl);
 				modalInstance.hide();
@@ -369,7 +369,7 @@ function bindNewUserModalHandlers() {
 				loadUsers(1);
 				showMainAlert('Usuario creado correctamente.');
 			} else {
-				throw new Error(trimmed || 'No se pudo crear el usuario.');
+				throw new Error(data?.error || 'No se pudo crear el usuario.');
 			}
 		} catch (error) {
 			console.error('Error al crear usuario:', error);
@@ -494,7 +494,7 @@ function bindEditUserHandlers() {
 				return;
 			}
 
-			const requiredFields = ['nombre', 'appat', 'email'];
+			const requiredFields = ['nombre', 'email'];
 			for (const field of requiredFields) {
 				const input = editUserForm.querySelector(`[name="${field}"]`);
 				if (input) {
@@ -535,12 +535,8 @@ function bindEditUserHandlers() {
 					method: 'POST',
 					body: formData,
 				});
-				const text = await response.text();
-				const trimmed = text ? text.trim() : '';
-				if (!response.ok) {
-					throw new Error(trimmed || 'Error en la respuesta del servidor');
-				}
-				if (trimmed === '1') {
+				const data = await response.json().catch(() => null);
+				if (response.ok && data === 1) {
 					// Recargar la lista de usuarios desde la API para reflejar los cambios
 					const modalInstance = bootstrap.Modal.getInstance(editUserModalEl);
 					if (modalInstance) {
@@ -550,7 +546,7 @@ function bindEditUserHandlers() {
 					showMainAlert('Usuario actualizado correctamente.');
 					loadUsers(1);
 				} else {
-					throw new Error(trimmed || 'No se pudo actualizar el usuario.');
+					throw new Error(data?.error || 'No se pudo actualizar el usuario.');
 				}
 			} catch (error) {
 				console.error('Error al actualizar usuario:', error);
@@ -595,6 +591,7 @@ function resetPasswordForm() {
 		const input = document.getElementById(button.dataset.passwordTarget);
 		if (input) input.type = 'password';
 		button.setAttribute('aria-pressed', 'false');
+		button.setAttribute('aria-label', input?.id === 'nuevaContrasena' ? 'Mostrar nueva contraseña' : 'Mostrar confirmación de contraseña');
 		button.querySelector('i')?.classList.replace('bx-hide', 'bx-show');
 	});
 	passwordSubmitBtn.disabled = false;
@@ -606,8 +603,8 @@ function openPasswordModal(user) {
 	resetPasswordForm();
 	passwordUserId = parseInt(user.id, 10);
 	passwordForm.querySelector('[name="id"]').value = passwordUserId;
-	const displayName = getSortableName(user) || user.email || 'Usuario';
-	document.getElementById('cambiarContrasenaUsuario').textContent = `${displayName} · ${user.email || ''}`;
+	const displayName = getSortableName(user) || 'Usuario';
+	document.getElementById('cambiarContrasenaUsuario').textContent = `${displayName} (#${passwordUserId}) · ${user.email || ''}`;
 	bootstrap.Modal.getOrCreateInstance(passwordModalEl).show();
 }
 
@@ -642,7 +639,8 @@ function bindPasswordChangeHandlers() {
 			const showing = input.type === 'text';
 			input.type = showing ? 'password' : 'text';
 			button.setAttribute('aria-pressed', showing ? 'false' : 'true');
-			button.setAttribute('aria-label', `${showing ? 'Mostrar' : 'Ocultar'} contraseña`);
+			const field = input.id === 'nuevaContrasena' ? 'nueva contraseña' : 'confirmación de contraseña';
+			button.setAttribute('aria-label', `${showing ? 'Mostrar' : 'Ocultar'} ${field}`);
 			const icon = button.querySelector('i');
 			if (icon) icon.className = showing ? 'bx bx-show' : 'bx bx-hide';
 			input.focus();
@@ -660,7 +658,7 @@ function bindPasswordChangeHandlers() {
 		const confirmationInput = passwordForm.querySelector('[name="pass_confirmation"]');
 		const pass = passInput.value;
 		const confirmation = confirmationInput.value;
-		if (pass.length < 6) {
+		if (Array.from(pass).length < 6) {
 			setPasswordAlert('La contraseña debe tener al menos 6 caracteres.');
 			passInput.focus();
 			return;

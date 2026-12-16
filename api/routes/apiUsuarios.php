@@ -22,9 +22,7 @@ if ($accion !== 'inicio') {
 require_once __DIR__ . '/../controllers/adminUsuarios.php';
 require_once __DIR__ . '/../controllers/adminLoginLog.php';
 require_once __DIR__ . '/../utils/limite_intentos.php';
-require_once __DIR__ . '/../utils/validarCaracteres.php';
 
-$accion = $_POST['accion'];
 $casoAgregar = "agregar";
 $casoEliminar = "eliminar";
 $casoModificar = "modificar";
@@ -138,14 +136,56 @@ function procesarImagen($id)
   }
 }
 
+function idUsuarioSolicitado(): int
+{
+  $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+  if (!$id) {
+    respondWithError(422, 'Usuario inválido.');
+  }
+  return $id;
+}
+
+function correoSolicitado(): string
+{
+  $email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
+  if (strlen($email) > 45 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    respondWithError(422, 'Escribe un correo válido de hasta 45 caracteres.');
+  }
+  return $email;
+}
+
+function nombreSolicitado(string $campo): ?string
+{
+  if ($campo !== 'nombre' && !isset($_POST[$campo])) {
+    return null;
+  }
+  $valor = is_string($_POST[$campo] ?? null) ? trim($_POST[$campo]) : '';
+  if (($campo === 'nombre' && $valor === '') || mb_strlen($valor, 'UTF-8') > 45) {
+    respondWithError(422, 'Escribe el nombre y usa hasta 45 caracteres por campo.');
+  }
+  return $valor;
+}
+
+function nuevaContrasena(): string
+{
+  $pass = $_POST['pass'] ?? null;
+  if (!is_string($pass) || trim($pass) === '' || mb_strlen($pass, 'UTF-8') < 6) {
+    respondWithError(422, 'La contraseña debe tener al menos 6 caracteres y no puede contener solo espacios.');
+  }
+  if (strlen($pass) > 72 || strpbrk($pass, "\0\r\n") !== false || !preg_match('//u', $pass)) {
+    respondWithError(422, 'La contraseña supera el límite de 72 bytes o contiene caracteres no admitidos.');
+  }
+  return $pass;
+}
+
 function procesarAlta()
 {
-  $nombre = $_POST['nombre'];
-  $apellidoPaterno = $_POST['appat'];
-  $apellidoMaterno = $_POST['apmat'];
-  $email = $_POST['email'];
+  $nombre = nombreSolicitado('nombre');
+  $apellidoPaterno = nombreSolicitado('appat');
+  $apellidoMaterno = nombreSolicitado('apmat');
+  $email = correoSolicitado();
   $rol = normalizarRol($_POST['rol'] ?? '');
-  $contrasena = $_POST['pass'];
+  $contrasena = nuevaContrasena();
   $departamento = isset($_POST['departamento']) ? $_POST['departamento'] : null;
   $tipo = 0;
   $empleado = isset($_POST['empleado']) ? $_POST['empleado'] : "0";
@@ -179,12 +219,11 @@ function procesarAlta()
 
 function procesarActualizacion()
 {
-  $validarCaracteres = new ValidarCaracteres();
-  $id = $_POST['id'];
-  $nombre = $validarCaracteres->validarTexto($_POST['nombre']);
-  $apellidoPaterno = $validarCaracteres->validarTexto($_POST['appat']);
-  $apellidoMaterno = $validarCaracteres->validarTexto($_POST['apmat']);
-  $email = $_POST['email'];
+  $id = idUsuarioSolicitado();
+  $nombre = nombreSolicitado('nombre');
+  $apellidoPaterno = nombreSolicitado('appat');
+  $apellidoMaterno = nombreSolicitado('apmat');
+  $email = correoSolicitado();
   $rol = normalizarRol($_POST['rol'] ?? '');
   $departamento = isset($_POST['departamento']) ? $_POST['departamento'] : null;
   $permisos = "";
@@ -216,65 +255,36 @@ function procesarActualizacion()
   echo "1";
 }
 
-function procesarActualizacionContrasena()
+function procesarCambioContrasena(bool $recuperacion = false)
 {
-  $validarCaracteres = new ValidarCaracteres();
-  $id = $_POST['id'];
-  $token = $_POST['token'];
-  $pass = $validarCaracteres->validarContrasena($_POST['pass']);
-  if ($pass) {
-    $admin = new AdministradorUsuario();
-    if (!$admin->actualizarContrasena($id, $pass)) {
+  $id = idUsuarioSolicitado();
+  $pass = nuevaContrasena();
+  $token = $recuperacion ? ($_POST['token'] ?? '') : null;
+  if ($recuperacion && (!is_string($token) || $token === '')) {
+    respondWithError(422, 'Se requiere el código de recuperación.');
+  }
+
+  $admin = new AdministradorUsuario();
+  if (!$admin->actualizarContrasena($id, $pass, $token)) {
+    if ($recuperacion) {
       echo "0";
       return;
     }
-    $admin->mataToken($token);
-    echo "1";
-  } else {
-    echo "0";
+    respondWithError(404, 'El usuario no existe.');
   }
-}
-
-function procesarCambioContrasenaAdmin()
-{
-  $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, [
-    'options' => ['min_range' => 1]
-  ]);
-  $pass = $_POST['pass'] ?? '';
-
-  if (!$id) {
-    respondWithError(422, 'Usuario inválido.');
-  }
-  if (!is_string($pass) || strlen($pass) < 6) {
-    respondWithError(422, 'La contraseña debe tener al menos 6 caracteres.');
-  }
-  if (strlen($pass) > 72 || str_contains($pass, "\0")) {
-    respondWithError(422, 'La contraseña supera el límite de 72 bytes o contiene caracteres no admitidos.');
-  }
-
-  try {
-    $admin = new AdministradorUsuario();
-    if (!$admin->actualizarContrasena($id, $pass)) {
-      respondWithError(404, 'El usuario no existe.');
-    }
-    $loginLog = new AdminLoginLog();
-    $loginLog->registrar($id, $_SERVER['REMOTE_ADDR'] ?? '', 1, 'password_reset');
-    echo json_encode(['success' => true]);
-  } catch (Throwable $exception) {
-    error_log('Password update failed: ' . $exception->getMessage());
-    respondWithError(500, 'No se pudo guardar la contraseña. Contacta al administrador.');
-  }
+  $loginLog = new AdminLoginLog();
+  $loginLog->registrar($id, $_SERVER['REMOTE_ADDR'] ?? '', 1, 'password_reset');
+  echo $recuperacion ? "1" : json_encode(['success' => true]);
 }
 
 function procesarActualizacionDireccion()
 {
-
-  $id = $_POST['id'];
+  $id = idUsuarioSolicitado();
   $direccion = $_POST['direccion'];
   $calle = $_POST['calle'];
   $ciudad = $_POST['ciudad'];
   $pais = $_POST['pais'];
-  $email = $_POST['email'];
+  $email = correoSolicitado();
   $admin = new AdministradorUsuario();
   $admin->actualizarDireccion($id, $email, $calle, $ciudad, $pais, $direccion);
   echo "1";
@@ -315,108 +325,101 @@ function procesarImagenUsuario()
 
 function inicioSesion()
 {
-  try {
-	$email = strtolower(trim((string) ($_POST['email'] ?? '')));
-	$constrasena = (string) ($_POST['pass'] ?? '');
-	if ($email === '' || $constrasena === '') {
-		http_response_code(422);
-		echo json_encode(['error' => 'Usuario y contraseña son obligatorios.']);
-		return;
-	}
-    $admin = new AdministradorUsuario();
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-    $idFallido = $admin->existeUsuario($email);
-    $limite = new LimiteIntentos();
-    $loginLog = new AdminLoginLog();
-    if ($limite->excedido($idFallido ? $idFallido : null, $ip)) {
-      $loginLog->registrar($idFallido ? $idFallido : null, $ip, 0, 'ban');
-      echo json_encode(['error' => 'Demasiados intentos fallidos. Intenta de nuevo en 1 hora.']);
-      return;
-    }
-    $usuario = $admin->dameUsuario($email, $constrasena);
-    if (!$usuario || !isset($usuario->id)) {
-      $loginLog->registrar($idFallido ? $idFallido : null, $ip, 0);
-      echo json_encode(['error' => 'Usuario o contraseña incorrectos']);
-      return;
-    }
-    if ($usuario->id == -1) {
-      // Usuario inactivo
-      $loginLog->registrar($idFallido ? $idFallido : null, $ip, 0, 'inactivo');
-      echo json_encode(['error' => 'El usuario está inactivo. Contacta al administrador.']);
-      return;
-    }
-    if ($usuario->id != 0) {
-      $loginLog->registrar($usuario->id, $ip, 1);
-      // Generar JWT
-      $payload = [
-        'id' => $usuario->id,
-        'email' => $usuario->email,
-        'permisos' => $usuario->permisos,
-        'rol' => $usuario->rol,
-        'departamento' => $usuario->departamento
-      ];
-      $token = JwtHelper::generar($payload);
-      $expire = time() + (int) env('JWT_TTL', 3600);
-      $respuestas = array(
-        'id' => $usuario->id,
-        'tipoUsuario' => $usuario->tipoUsuario,
-        'permisos' => $usuario->permisos,
-        'rol' => $usuario->rol,
-        'departamento' => $usuario->departamento,
-        'token' => $token,
-        'expire' => $expire
-      );
-      echo json_encode($respuestas);
-    } else {
-      $loginLog->registrar($idFallido ? $idFallido : null, $ip, 0);
-      echo json_encode(['error' => 'Usuario o contraseña incorrectos']);
-    }
-  } catch (Throwable $e) {
-    http_response_code(500);
-    error_log('Login error: ' . $e->getMessage());
-    echo json_encode(['error' => 'No fue posible iniciar sesión. Intenta nuevamente.']);
+  $email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
+  $contrasena = $_POST['pass'] ?? null;
+  if ($email === '' || !is_string($contrasena) || $contrasena === '') {
+    respondWithError(422, 'Usuario y contraseña son obligatorios.');
   }
+
+  $admin = new AdministradorUsuario();
+  $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+  $ids = $admin->idsPorCorreo($email);
+  $idFallido = $ids[0] ?? null;
+  $limite = new LimiteIntentos();
+  $loginLog = new AdminLoginLog();
+  if ($limite->excedido($ids, $ip)) {
+    $loginLog->registrar($idFallido, $ip, 0, 'ban');
+    echo json_encode(['error' => 'Demasiados intentos fallidos. Intenta de nuevo en 1 hora.']);
+    return;
+  }
+  $usuario = $admin->dameUsuario($email, $contrasena);
+  if ($usuario->id === -1) {
+    $loginLog->registrar($idFallido, $ip, 0, 'inactivo');
+    echo json_encode(['error' => 'El usuario está inactivo. Contacta al administrador.']);
+    return;
+  }
+  if ($usuario->id <= 0) {
+    $loginLog->registrar($idFallido, $ip, 0);
+    echo json_encode(['error' => 'Usuario o contraseña incorrectos']);
+    return;
+  }
+
+  $payload = [
+    'id' => $usuario->id,
+    'email' => $usuario->email,
+    'permisos' => $usuario->permisos,
+    'rol' => $usuario->rol,
+    'departamento' => $usuario->departamento
+  ];
+  $token = JwtHelper::generar($payload);
+  $loginLog->registrar($usuario->id, $ip, 1);
+  echo json_encode([
+    'id' => $usuario->id,
+    'tipoUsuario' => $usuario->tipoUsuario,
+    'permisos' => $usuario->permisos,
+    'rol' => $usuario->rol,
+    'departamento' => $usuario->departamento,
+    'token' => $token,
+    'expire' => time() + (int) env('JWT_TTL', 3600)
+  ]);
 }
 
-switch ($accion) {
-  case $casoAgregar:
-
-    procesarAlta();
-
-    break;
-  case $casoActualizar:
-    procesarActualizacion();
-    break;
-  case $casoEliminar:
-    procesarBaja();
-    break;
-  case $casoDeshabilitar:
-    procesarDeshabilitar();
-    break;
-  case $casoInicio:
-    inicioSesion();
-    break;
-  case $casoVerUnRegistro:
-    break;
-  case $casoDireccion:
-    procesarActualizacionDireccion();
-    break;
-  case $casoSubirImagen:
-    procesarImagenUsuario();
-    break;
-  case $casoRecuperar:
-    procesarActualizacionContrasena();
-    break;
-  case $casoCambiarContrasena:
-    procesarCambioContrasenaAdmin();
-    break;
-  case $casoAcender:
-    procesarAcender();
-    break;
-  case $casoDecender:
-    procesarDesender();
-    break;
-  default:
-    echo '0';
-    break;
+try {
+  switch ($accion) {
+    case $casoAgregar:
+      procesarAlta();
+      break;
+    case $casoActualizar:
+      procesarActualizacion();
+      break;
+    case $casoEliminar:
+      procesarBaja();
+      break;
+    case $casoDeshabilitar:
+      procesarDeshabilitar();
+      break;
+    case $casoInicio:
+      inicioSesion();
+      break;
+    case $casoVerUnRegistro:
+      break;
+    case $casoDireccion:
+      procesarActualizacionDireccion();
+      break;
+    case $casoSubirImagen:
+      procesarImagenUsuario();
+      break;
+    case $casoRecuperar:
+      procesarCambioContrasena(true);
+      break;
+    case $casoCambiarContrasena:
+      procesarCambioContrasena();
+      break;
+    case $casoAcender:
+      procesarAcender();
+      break;
+    case $casoDecender:
+      procesarDesender();
+      break;
+    default:
+      echo '0';
+      break;
+  }
+} catch (DomainException $exception) {
+  respondWithError(409, $exception->getMessage());
+} catch (Throwable $exception) {
+  error_log('User operation failed: ' . $exception->getMessage());
+  respondWithError(500, $accion === $casoInicio
+    ? 'No fue posible iniciar sesión. Intenta nuevamente.'
+    : 'No se pudieron guardar los cambios. Intenta nuevamente.');
 }

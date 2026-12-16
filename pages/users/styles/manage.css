@@ -64,6 +64,34 @@
 
 .users-table-wrapper tbody td {
 	border-color: var(--bs-border-color-translucent, rgba(0, 0, 0, 0.075));
+	overflow-wrap: anywhere;
+}
+
+#search-form .btn {
+	flex-shrink: 0;
+}
+
+#search-input {
+	min-width: 0;
+}
+
+.modal[data-requires="admin"] .modal-content {
+	background: var(--card-bg) !important;
+}
+
+.modal[data-requires="admin"] .form-text,
+.modal[data-requires="admin"] .form-label {
+	color: var(--glass-text);
+}
+
+@media (max-width: 767px) {
+	#accounts-table th:last-child,
+	#accounts-table td:last-child:not([colspan]) {
+		position: sticky;
+		right: 0;
+		background-color: var(--card-bg) !important;
+		border-left: 1px solid var(--bs-border-color);
+	}
 }
 
 .users-table-wrapper .loading-text {

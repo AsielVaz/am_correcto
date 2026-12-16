@@ -1,42 +1,34 @@
 <?php
 $pageTitle = 'Administrar empresas';
+$section = 'business';
 include '../../components/main.php';
 ?>
 
-<!-- ==================================================== -->
-<!-- Start right Content here -->
-<!-- ==================================================== -->
-<link rel="stylesheet" href="../business/styles/manage.css">
-
-<div class="container-fluid pt-4 px-4">
-    <div class="row">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <div class="d-flex align-items-center gap-2">
-                        <h4 class="card-title mb-0">Simbología</h4>
-                        <button type="button" class="btn btn-outline-info btn-sm" id="estados-info-btn" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-trigger="hover focus" data-bs-html="true">
-                            <i class="bx bx-info-circle"></i>
-                        </button>
-                    </div>
-                    <form class="d-flex" id="search-form" onsubmit="return false;">
-                        <input type="search" class="form-control form-control-md me-2 rounded-pill" id="search-input" placeholder="Buscar empresa..." style="max-width:320px;">
-                        <button class="btn btn-primary btn-sm rounded-pill d-flex align-items-center gap-1" type="submit">
-                            <i class="bx bx-search"></i>
-                            Buscar
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Incluir tabla de empresas -->
-            <?php include 'components/empresas-table.php'; ?>
-
-            <!-- Incluir paginación -->
-            <?php include 'components/pagination.php'; ?>
-        </div>
+<header class="page-heading">
+    <div>
+        <p class="kicker">Directorio</p>
+        <h1>Administrar empresas</h1>
+        <p class="page-description">Consulta los datos, documentos y accesos de cada empresa.</p>
     </div>
-</div>
+    <form id="search-form" role="search" onsubmit="return false;">
+        <div class="search-field">
+            <i class="bx bx-search" aria-hidden="true"></i>
+            <input type="search" class="form-control" id="search-input" aria-label="Buscar empresas" placeholder="Buscar empresa…">
+        </div>
+        <button class="btn btn-primary" type="submit">Buscar</button>
+    </form>
+</header>
+
+<section class="card directory" aria-labelledby="companies-title">
+    <div class="directory-head">
+        <h2 id="companies-title"><i class="bx bx-folder-open" aria-hidden="true"></i> Documentación y accesos</h2>
+        <button type="button" class="btn btn-outline-secondary" id="estados-info-btn" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-trigger="hover focus" data-bs-html="true">
+            <i class="bx bx-info-circle" aria-hidden="true"></i> Simbología
+        </button>
+    </div>
+    <?php include 'components/empresas-table.php'; ?>
+    <?php include 'components/pagination.php'; ?>
+</section>
 
 <!-- Incluir todos los modales -->
 <?php include 'modals/modal-proof-address.php'; ?>
@@ -89,7 +81,7 @@ include '../../components/main.php';
 </div>
 
 <!-- JavaScript principal -->
-<script src="scripts/manage.js"></script>
+<script src="scripts/manage.js?v=2"></script>
 <?php include 'modals/modal-edicion.php'; ?>
 <script src="scripts/inline-edicion.js"></script>
 

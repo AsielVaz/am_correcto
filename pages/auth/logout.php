@@ -17,42 +17,13 @@ $pageTitle = 'Cerrar sesión';
 include '../../components/main2.php';
 ?>
 
-<!-- ==================================================== -->
-<!-- Start right Content here -->
-<!-- ==================================================== -->
-
-
-<!-- Start Container Fluid -->
-<div class="container-fluid">
-    <div class="account-pages py-5">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-md-6 col-lg-5">
-                    <div class="card border-0 shadow-lg">
-                        <div class="card-body p-5">
-                            <div class="text-center">
-                                <div class="mx-auto mb-4 text-center auth-logo">
-                                    <a href="<?php echo url('/'); ?>" class="logo-dark">
-                                        <img src="<?php echo assetsUrl('images/logos/Logo-Codigo-Chips.png'); ?>" style="height: 100px;" alt="logo dark">
-                                    </a>
-
-                                    <a href="<?php echo url('/'); ?>" class="logo-light">
-                                        <img src="<?php echo assetsUrl('images/logos/Logo-Codigo-Chips-Invertido.png'); ?>" style="height: 100px;" alt=" logo light">
-                                    </a>
-                                </div>
-                                <h4 class="fw-bold text-dark mb-2">Hasta luego!</h4>
-                                <p class="text-muted">Cerraste sesión exitosamente.</p>
-                            </div>
-                            <div class="mt-4">
-                                <a href="<?php echo url('/'); ?>" class="btn btn-success w-100">Iniciar sesión nuevamente</a>
-                            </div>
-                            <div class="text-center mt-4 mb-2">
-                                <small class="text-muted">&copy; <?php echo date('Y'); ?> EDWorld TCS - Todos los derechos reservados.</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div> <!-- End Container Fluid -->
+    <section class="auth-content" aria-labelledby="auth-title">
+        <p class="kicker">Sesión cerrada</p>
+        <h1 id="auth-title">¡Hasta luego!</h1>
+        <p class="auth-subtitle">Cerraste sesión exitosamente.</p>
+        <a href="<?php echo url('/'); ?>" class="btn btn-primary w-100">Iniciar sesión nuevamente <i class="bx bx-right-arrow-alt" aria-hidden="true"></i></a>
+        <footer class="auth-footer">&copy; <?php echo date('Y'); ?> EDWorld TCS · Todos los derechos reservados.</footer>
+    </section>
+</main>
+</body>
+</html>

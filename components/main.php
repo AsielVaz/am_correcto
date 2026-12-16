@@ -17,7 +17,7 @@ require_once dirname(__DIR__) . '/utils/routes.php';
         content="administración, código, chips, gestión, usuarios, empresas" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#211f1e">
     <meta name="app-base" content="<?php echo htmlspecialchars(appBasePath(), ENT_QUOTES, 'UTF-8'); ?>">
 
     <!-- App favicon -->
@@ -40,8 +40,8 @@ require_once dirname(__DIR__) . '/utils/routes.php';
     <link href="<?php echo assetsUrl('css/style.min.css'); ?>" rel="stylesheet" type="text/css" />
 
     <!-- Custom CSS -->
-    <link href="<?php echo pagesUrl('business/styles/manage.css'); ?>" rel="stylesheet" type="text/css" />
-    <link href="<?php echo assetsUrl('css/glass-ui.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="<?php echo pagesUrl($section . '/styles/manage.css'); ?>?v=2" rel="stylesheet" type="text/css" />
+    <link href="<?php echo assetsUrl('css/glass-ui.css'); ?>?v=2" rel="stylesheet" type="text/css" />
 
     <!-- Theme Config js -->
     <script src="<?php echo assetsUrl('js/config.js'); ?>"></script>
@@ -53,8 +53,8 @@ require_once dirname(__DIR__) . '/utils/routes.php';
     <script src="<?php echo assetsUrl('js/permissions.js'); ?>"></script>
 </head>
 
-<body>
+<body class="workspace">
 
     <!-- START Wrapper -->
-    <div class="app-wrapper">
-        <?php include __DIR__ . '/topbar.php'; ?>
+    <?php include __DIR__ . '/topbar.php'; ?>
+    <main class="workspace-content">

@@ -6,29 +6,27 @@ function renderEmpresasTableHeader() {
 	const columnasVisibles = getColumnasVisibles();
 	// Definición de metadatos de columnas
 	const meta = [
-		{ key: 'logo', label: '', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'razon', label: '', style: 'min-width: 150px; max-width: 150px;' },
+		{ key: 'logo', label: '' },
+		{ key: 'razon', label: 'Razón social' },
 		{
 			key: 'documentos_permanentes',
 			label: 'Documentos<br>permanentes',
-			style: 'min-width: 60px; max-width: 60px;',
 		},
-		{ key: 'comprobanteDom', label: 'Comprobante de<br>domicilio', style: 'min-width: 60px; max-width: 60px;' },
+		{ key: 'comprobanteDom', label: 'Comprobante de<br>domicilio' },
 		{
 			key: 'constanciaSf',
 			label: 'Constancia de<br>situación<br>fiscal',
-			style: 'min-width: 60px; max-width: 60px;',
 		},
-		{ key: 'pdf', label: '32D', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'finDominio', label: 'Fin<br>dominio', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'telefono', label: 'Teléfono', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'correo', label: 'Correo<br>contacto', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'sitioWeb', label: 'Sitio<br>web', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'cuentas_bancarias', label: 'Cuentas<br>bancarias', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'contrasena_iofacturo', label: 'Contraseña<br>IOFacturo', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'contrasenas_bancos', label: 'Contraseñas<br>bancos', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'estados_cuenta', label: 'Estados de<br>cuenta', style: 'min-width: 60px; max-width: 60px;' },
-		{ key: 'caratulas_bancarias', label: 'Carátulas<br>bancarias', style: 'min-width: 60px; max-width: 60px;' },
+		{ key: 'pdf', label: '32D' },
+		{ key: 'finDominio', label: 'Fin<br>dominio' },
+		{ key: 'telefono', label: 'Teléfono' },
+		{ key: 'correo', label: 'Correo<br>contacto' },
+		{ key: 'sitioWeb', label: 'Sitio<br>web' },
+		{ key: 'cuentas_bancarias', label: 'Cuentas<br>bancarias' },
+		{ key: 'contrasena_iofacturo', label: 'Contraseña<br>IOFacturo' },
+		{ key: 'contrasenas_bancos', label: 'Contraseñas<br>bancos' },
+		{ key: 'estados_cuenta', label: 'Estados de<br>cuenta' },
+		{ key: 'caratulas_bancarias', label: 'Carátulas<br>bancarias' },
 	];
 	function colVisible(key) {
 		if (!columnasVisibles) return true;
@@ -37,9 +35,10 @@ function renderEmpresasTableHeader() {
 	meta.forEach((col) => {
 		if (!colVisible(col.key)) return;
 		const th = document.createElement('th');
-		th.className = 'text-center rotate-header';
-		th.style = col.style;
-		th.innerHTML = `<span class="heading-label" style="display: inline-block; transform: rotate(-60deg); white-space: nowrap;">${col.label}</span>`;
+		th.scope = 'col';
+		th.className = col.key === 'razon' ? 'razon-col sticky-col' : 'text-center';
+		th.innerHTML = `<span class="heading-label">${col.label}</span>`;
+		if (col.key === 'logo') th.setAttribute('aria-label', 'Logo');
 		theadRow.appendChild(th);
 	});
 }
@@ -179,16 +178,7 @@ function stringToHslColor(str, s = 65, l = 48) {
 }
 
 function generateLogoPlaceholderHtml(name) {
-	const initials = getInitialsFromName(name);
-	const bg = stringToHslColor(name || initials);
-	const fg = '#fff';
-	return `
-		<div style="width:44px;height:44px;border-radius:10px;background:${bg};color:${fg};
-					display:flex;align-items:center;justify-content:center;
-					font-weight:700;font-size:16px;letter-spacing:0.5px;user-select:none;">
-			${initials}
-		</div>
-	`;
+	return `<div class="company-initials">${escapeHtml(getInitialsFromName(name))}</div>`;
 }
 
 // Helpers de nombres y mini avatar para celdas de auditoría
@@ -357,7 +347,7 @@ const ESTADO_ICON_SIZE_CLASS = 'fs-18'; // tamaño aumentado de iconos de estado
 function getEstadoIcono(estado, tipo) {
 	const config = ESTADO_VISUAL_CONFIG[estado] || ESTADO_VISUAL_CONFIG.sin_datos;
 	return `
-		<span class="estado-icono d-inline-flex align-items-center justify-content-center" data-estado="${estado}" data-tipo="${tipo}" style="min-width:42px;min-height:42px;">
+		<span class="estado-icono d-inline-flex align-items-center justify-content-center" data-estado="${estado}" data-tipo="${tipo}" role="img" aria-label="${estado === 'cargando' ? 'Cargando' : config.label}">
 			<i class='${config.icon} ${config.className} ${ESTADO_ICON_SIZE_CLASS}'></i>
 		</span>
 	`;
@@ -445,6 +435,7 @@ function buildEstadoAnchor(row, config, estadoHtml) {
 	anchor.dataset.bsToggle = 'modal';
 	anchor.dataset.bsTarget = config.modal;
 	anchor.dataset.id = row.id;
+	anchor.title = config.label;
 	anchor.className = 'estado-link d-inline-flex align-items-center justify-content-center text-decoration-none';
 	anchor.innerHTML = estadoHtml;
 	return anchor;
@@ -632,20 +623,8 @@ function renderEmpresasTable(data) {
 		if (colVisible('logo')) {
 			const tdLogo = document.createElement('td');
 			tdLogo.className = 'py-2 px-2 text-center';
-			const wrapperOuter = document.createElement('div');
-			wrapperOuter.style.display = 'flex';
-			wrapperOuter.style.alignItems = 'center';
-			wrapperOuter.style.justifyContent = 'center';
 			const wrapper = document.createElement('div');
-			wrapper.style.background = '#f8f9fa';
-			wrapper.style.borderRadius = '12px';
-			wrapper.style.padding = '6px';
-			wrapper.style.boxShadow = '0 1px 4px rgba(0,0,0,0.04)';
-			wrapper.style.minWidth = '56px';
-			wrapper.style.minHeight = '56px';
-			wrapper.style.display = 'flex';
-			wrapper.style.alignItems = 'center';
-			wrapper.style.justifyContent = 'center';
+			wrapper.className = 'company-logo';
 			const usePlaceholder = !row.logo;
 			if (usePlaceholder) {
 				wrapper.innerHTML = generateLogoPlaceholderHtml(row.razon || row.nombre || '');
@@ -653,17 +632,12 @@ function renderEmpresasTable(data) {
 				const img = document.createElement('img');
 				img.src = row.logo;
 				img.alt = 'Logo';
-				img.style.maxWidth = '44px';
-				img.style.maxHeight = '44px';
-				img.style.objectFit = 'contain';
-				img.style.display = 'block';
 				img.addEventListener('error', () => {
 					wrapper.innerHTML = generateLogoPlaceholderHtml(row.razon || row.nombre || '');
 				});
 				wrapper.appendChild(img);
 			}
-			wrapperOuter.appendChild(wrapper);
-			tdLogo.appendChild(wrapperOuter);
+			tdLogo.appendChild(wrapper);
 			tr.appendChild(tdLogo);
 		}
 
@@ -671,10 +645,7 @@ function renderEmpresasTable(data) {
 		if (colVisible('razon')) {
 			const tdRazon = document.createElement('td');
 			tdRazon.className = 'py-2 px-2 text-start fw-medium sticky-col razon-col';
-			tdRazon.style.maxWidth = '200px';
-			tdRazon.style.minWidth = '200px';
-			tdRazon.style.wordBreak = 'break-word';
-			let razonSocial = row.razon || '';
+			const razonSocial = row.razon || '';
 			const span = document.createElement('span');
 			span.className = 'razon-social-ellipsis';
 			span.title = razonSocial;

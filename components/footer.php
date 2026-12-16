@@ -1,11 +1,5 @@
 
-</div>
-<!-- ==================================================== -->
-<!-- End Page Content -->
-<!-- ==================================================== -->
-
-</div>
-<!-- END Wrapper -->
+    </main>
 
 <!-- Vendor Javascript -->
 <script src="<?php echo assetsUrl('js/vendor.min.js'); ?>"></script>

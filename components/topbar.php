@@ -1,88 +1,48 @@
-<!-- Topbar Start -->
-<header class="app-topbar" style="padding-left: 0 !important;">
-    <div class="container-fluid">
-        <div class="navbar-header">
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 w-100">
-                <a class="d-flex align-items-center gap-2 text-decoration-none topbar-brand ms-sm-2 ms-lg-3 gap-3" href="<?php echo pagesUrl('business/manage.php'); ?>">
-                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle shadow-sm" style="width: 40px; height: 40px;">
-                        <img src="<?php echo assetsUrl('images/logos/Logo-Codigo-Chips.png'); ?>" alt="Logo light" class="img-fluid p-1 rounded logo-light" style="max-width: 64px; display: none;">
-                        <img src="<?php echo assetsUrl('images/logos/Logo-Codigo-Chips-Invertido.png'); ?>" alt="Logo dark" class="img-fluid p-1 rounded logo-dark" style="max-width: 64px; display: none;">
-                    </span>
-                    <span class="d-none d-sm-flex flex-column lh-1">
-                        <span class="fw-semibold text-dark">Código & Chips</span>
-                        <small class="text-muted"><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) : ''; ?></small>
-                    </span>
+<header class="workspace-nav">
+    <a class="brand-link" href="<?php echo pagesUrl('business/manage.php'); ?>">
+        <img src="<?php echo assetsUrl('images/logos/Logo-Codigo-Chips-Invertido.png'); ?>" alt="Código &amp; Chips" width="82" height="82">
+    </a>
+    <nav class="workspace-links" aria-label="Navegación principal">
+        <a href="<?php echo pagesUrl('business/manage.php'); ?>" <?php if ($section === 'business') echo 'aria-current="page"'; ?>>
+            <i class="bx bx-buildings" aria-hidden="true"></i> Empresas
+        </a>
+        <a href="<?php echo pagesUrl('users/manage.php'); ?>" data-requires="admin" <?php if ($section === 'users') echo 'aria-current="page"'; ?>>
+            <i class="bx bx-group" aria-hidden="true"></i> Usuarios
+        </a>
+    </nav>
+    <div class="workspace-tools">
+        <div class="dropdown">
+            <button type="button" class="topbar-button" id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="bx bx-user-circle" aria-hidden="true"></i>
+                Cuenta
+                <i class="bx bx-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu" aria-labelledby="page-header-user-dropdown">
+                <h6 class="dropdown-header">
+                    Bienvenido
+                    <small class="d-block text-muted mt-1 d-none" id="topbar-user-email"></small>
+                    <small class="d-block text-muted mt-1 d-none" id="topbar-user-departamento"></small>
+                </h6>
+                <a class="dropdown-item" href="<?php echo pagesUrl('business/manage.php'); ?>">
+                    <i class="bx bx-buildings" aria-hidden="true"></i> Administrar empresas
                 </a>
-
-                <div class="d-flex align-items-center justify-content-end gap-2">
-                    <!-- Theme Color (Light/Dark) -->
-                    <div class="topbar-item">
-                        <button type="button" class="topbar-button rounded-pill px-2 px-sm-3 py-2 shadow-sm" id="light-dark-mode" aria-label="Cambiar tema">
-                            <i class="bx bx-moon fs-20 align-middle light-mode" aria-hidden="true"></i>
-                            <i class="bx bx-sun fs-20 align-middle dark-mode" aria-hidden="true"></i>
-                        </button>
-                    </div>
-
-                    <!-- User -->
-                    <div class="dropdown topbar-item">
-                        <button type="button" class="topbar-button d-flex align-items-center rounded-pill px-2 px-sm-3 py-2 shadow-sm" id="page-header-user-dropdown"
-                            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="bx bxs-user-circle fs-20 align-middle me-2" aria-hidden="true"></i>
-                            <span class="fw-semibold">Cuenta</span>
-                            <i class="bx bx-chevron-down fs-16 ms-1" aria-hidden="true"></i>
-                        </button>
-                        <div class="dropdown-menu dropdown-menu-end shadow rounded-3 border-0 py-2">
-                            <!-- item-->
-                            <h6 class="dropdown-header text-secondary">
-                                <span class="fw-semibold">Bienvenido</span>
-                                <small class="d-block text-muted mt-1 d-none" id="topbar-user-email"></small>
-                                <small class="d-block text-muted mt-1 d-none" id="topbar-user-departamento"></small>
-                            </h6>
-                            <a class="dropdown-item d-flex align-items-center gap-2" href="<?php echo pagesUrl('business/manage.php'); ?>">
-                                <iconify-icon icon="solar:buildings-2-outline" class="fs-18 text-primary"></iconify-icon>
-                                <span>Administrar empresas</span>
-                            </a>
-                            <a class="dropdown-item d-flex align-items-center gap-2 d-none" id="topbar-manage-users-link" href="<?php echo pagesUrl('users/manage.php'); ?>" data-requires="admin" aria-hidden="true" tabindex="-1">
-                                <iconify-icon icon="solar:users-group-rounded-outline" class="fs-18 text-primary"></iconify-icon>
-                                <span>Administrar usuarios</span>
-                            </a>
-                            <div class="dropdown-divider my-2"></div>
-
-                            <a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="<?php echo pagesUrl('auth/logout.php'); ?>">
-                                <iconify-icon icon="solar:logout-3-outline" class="fs-18"></iconify-icon>
-                                <span>Cerrar sesión</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                <a class="dropdown-item d-none" id="topbar-manage-users-link" href="<?php echo pagesUrl('users/manage.php'); ?>" data-requires="admin" aria-hidden="true" tabindex="-1">
+                    <i class="bx bx-group" aria-hidden="true"></i> Administrar usuarios
+                </a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-danger" href="<?php echo pagesUrl('auth/logout.php'); ?>">
+                    <i class="bx bx-log-out" aria-hidden="true"></i> Cerrar sesión
+                </a>
             </div>
         </div>
+        <button type="button" class="topbar-button" id="light-dark-mode" aria-label="Cambiar tema" title="Cambiar tema">
+            <i class="bx bx-moon light-mode" aria-hidden="true"></i>
+            <i class="bx bx-sun dark-mode" aria-hidden="true"></i>
+        </button>
     </div>
 </header>
-<!-- Topbar End -->
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Logo dark/light
-        function updateLogoTheme() {
-            // Detectar el tema usando el atributo data-bs-theme en <html>
-            const html = document.documentElement;
-            const theme = html.getAttribute('data-bs-theme');
-            const logoLight = document.querySelector('.logo-light');
-            const logoDark = document.querySelector('.logo-dark');
-            if (logoLight && logoDark) {
-                if (theme === 'dark') {
-                    logoLight.style.display = 'none';
-                    logoDark.style.display = '';
-                } else {
-                    logoLight.style.display = '';
-                    logoDark.style.display = 'none';
-                }
-            }
-        }
-        updateLogoTheme();
-        // Escuchar cambios de tema si tienes un sistema de toggle
-        document.addEventListener('theme:changed', updateLogoTheme);
-        // --- resto del script original ---
         const manageUsersLink = document.getElementById('topbar-manage-users-link');
         const firstNameEl = document.getElementById('topbar-user-firstname');
         const emailEl = document.getElementById('topbar-user-email');

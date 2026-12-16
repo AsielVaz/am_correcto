@@ -1,161 +1,72 @@
-/* ========================================
-   Estilos para la página de administrar usuarios
-   ======================================== */
-
-/* Animación para elementos con efecto de pulso (urgente) */
-.pulse-red {
-	animation: pulse 2s infinite;
-	border-radius: 100%;
+#accounts-table { width: 100%; }
+#accounts-table th:first-child, #accounts-table th:nth-child(2) { text-align: left !important; }
+#accounts-table tr > :first-child:not([colspan]) { padding-left: 24px !important; }
+#accounts-table td:first-child:not([colspan]) { font-weight: 650; }
+#accounts-table td:nth-child(2), #accounts-table td:nth-child(4) { color: var(--secondary); }
+#accounts-table tbody td { overflow-wrap: anywhere; height: 66px; }
+#accounts-table .btn-cambiar-contrasena { color: var(--ink); }
+.user-actions { gap: 7px !important; }
+.user-status-circle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 10px;
+    height: auto !important;
+    width: auto !important;
+    background: var(--success-bg) !important;
+    color: var(--success);
+    border-radius: 20px !important;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 650;
 }
-
-@keyframes pulse {
-	0% {
-		box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7);
-	}
-	70% {
-		box-shadow: 0 0 0 10px rgba(255, 0, 0, 0);
-	}
-	100% {
-		box-shadow: 0 0 0 0 rgba(255, 0, 0, 0);
-	}
-}
-
-.users-table-wrapper {
-	border-radius: var(--bs-border-radius-lg, 0.75em);
-	border: 1px solid var(--bs-border-color-translucent, rgba(0, 0, 0, 0.075));
-	overflow: hidden;
-	padding: 0.5em;
-}
-
-.users-table-wrapper .table-responsive {
-	max-height: 70dvh;
-}
-
-.users-table-wrapper table {
-	min-width: 960px;
-}
-
-.users-table-head {
-	position: sticky;
-	top: 0;
-	z-index: 10;
-	backdrop-filter: blur(6px);
-}
-
-.users-table-head th {
-	border: 0;
-	padding: 0.75em 0.85em;
-}
-
-.users-table-head .heading-label {
-	font-size: 0.85em;
-	letter-spacing: 0.005em;
-	font-weight: 500;
-	display: block;
-	text-align: center;
-	white-space: normal;
-	line-height: 1.3;
-	word-break: break-word;
-}
-
-.users-table-wrapper tbody tr:hover {
-	background-color: var(--bs-table-hover-bg, rgba(0, 0, 0, 0.075));
-}
-
-.users-table-wrapper tbody td {
-	border-color: var(--bs-border-color-translucent, rgba(0, 0, 0, 0.075));
-	overflow-wrap: anywhere;
-}
-
-#search-form .btn {
-	flex-shrink: 0;
-}
-
-#search-input {
-	min-width: 0;
-}
-
-.modal[data-requires="admin"] .modal-content {
-	background: var(--card-bg) !important;
-}
-
-.modal[data-requires="admin"] .form-text,
-.modal[data-requires="admin"] .form-label {
-	color: var(--glass-text);
-}
-
-@media (max-width: 767px) {
-	#accounts-table th:last-child,
-	#accounts-table td:last-child:not([colspan]) {
-		position: sticky;
-		right: 0;
-		background-color: var(--card-bg) !important;
-		border-left: 1px solid var(--bs-border-color);
-	}
-}
-
-.users-table-wrapper .loading-text {
-	padding: 2em 0;
-	font-size: 0.95em;
-}
-
-@media (max-width: 1200px) {
-	.users-table-wrapper table {
-		min-width: 840px;
-	}
-}
-
-.action-icon-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 2.25em;
-	height: 2.25em;
-	min-width: 2.25em;
-	border-radius: 50%;
-	padding: 0;
-	line-height: 1;
-	transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease;
-}
-
-.action-icon-btn:active,
-.password-toggle:active {
-	transform: scale(0.97);
-}
-
-.action-icon-btn i {
-	display: block;
-	font-size: 1.05em;
-	line-height: 1;
-}
-
+.user-status-circle[aria-label="Inactivo"] { color: var(--error); background: var(--error-bg) !important; }
+.user-status-circle::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.user-status-circle::after { content: attr(aria-label); }
 .password-modal-subtitle {
-	color: var(--bs-secondary-color);
-	font-size: 0.82rem;
-	line-height: 1.4;
-	margin-top: 0.2rem;
-	max-width: 24rem;
-	overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-top: 6px;
+    color: var(--secondary);
+    overflow-wrap: anywhere;
 }
-
-.password-input-group .form-control:focus {
-	z-index: 3;
+.password-input-group .form-control:focus { z-index: 3; }
+.password-toggle i { font-size: 19px; display: block; }
+@media (min-width: 768px) and (max-width: 959.98px) {
+    #accounts-table tr > :first-child:not([colspan]) { padding-left: 13px !important; }
+    #accounts-table tbody td, #accounts-table thead th { padding-inline: 4px !important; font-size: 13px; }
+    .user-status-circle { padding-inline: 6px; gap: 4px; }
 }
-
-.password-toggle {
-	min-width: 2.75rem;
-	transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease;
-}
-
-.password-toggle i {
-	display: block;
-	font-size: 1.15rem;
-	line-height: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.action-icon-btn,
-	.password-toggle {
-		transition: background-color 160ms ease, color 160ms ease;
-	}
+@media (max-width: 767.98px) {
+    #accounts-table, #accounts-table tbody { display: block; }
+    #accounts-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    #accounts-table tr:not(:has([colspan])) {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr) auto;
+        align-items: center;
+        padding: 15px;
+        gap: 3px 8px;
+        border-bottom: 1px solid var(--line);
+    }
+    #accounts-table tr:last-child { border-bottom: none; }
+    #accounts-table tr > td:not([colspan]), #accounts-table tr > td:first-child:not([colspan]) {
+        display: block;
+        padding: 0 !important;
+        text-align: left !important;
+        border: 0;
+        height: auto;
+        font-size: 13px;
+    }
+    #accounts-table tr > td:first-child:not([colspan]) { font-size: 15px; grid-column: 1 / 3; }
+    #accounts-table td:nth-child(2) { grid-column: 1 / 3; }
+    #accounts-table td:nth-child(3) { font-weight: 650; }
+    #accounts-table td:nth-child(4)::before { content: "·"; margin-right: 8px; }
+    #accounts-table td:nth-child(5) { grid-row: 1; grid-column: 3; justify-self: end; }
+    #accounts-table td:nth-child(6) { grid-row: 2 / 4; grid-column: 3; justify-self: end; }
+    #accounts-table tr:has(td[colspan]) { display: grid; }
+    #accounts-table td[colspan] { display: grid; place-items: center; }
+    .user-status-circle { padding: 3px 9px; }
+    .user-actions { gap: 6px !important; }
+    #accounts-table .user-actions .btn { min-height: 37px; min-width: 37px; }
 }

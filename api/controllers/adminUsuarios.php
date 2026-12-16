@@ -85,18 +85,6 @@ class AdministradorUsuario extends conector
             $inactive->id = -1;
             return $inactive;
         }
-        if ($legacyValid || password_needs_rehash($hash, PASSWORD_DEFAULT)) {
-			try {
-				$this->preparar(
-					'UPDATE usuario SET contrasena = ? WHERE id = ? AND BINARY contrasena = ?',
-					[password_hash((string) $pass, PASSWORD_DEFAULT), (int) $row['id'], $hash],
-					'sis'
-				);
-			} catch (Throwable $exception) {
-				// La migración del hash es progresiva y nunca debe invalidar un acceso ya verificado.
-				error_log('Password rehash deferred for user ' . (int) $row['id'] . ': ' . $exception->getMessage());
-			}
-        }
         return $this->hidratar($row);
     }
 

@@ -41,7 +41,7 @@ La sesión se cierra cuando vence el token o el servidor devuelve una respuesta 
 
 La interfaz utiliza `assets/js/permissions.js` para ocultar o deshabilitar controles según el rol. Las rutas que utilizan `api/utils/auth_guard.php` también validan autenticación y permisos en el servidor.
 
-Las contraseñas de inicio de sesión se almacenan mediante `password_hash`. Los hashes SHA-1 heredados se convierten al formato actual cuando se inicia sesión correctamente.
+Las altas y los cambios explícitos de contraseña usan `password_hash`. El inicio de sesión valida hashes modernos y SHA-1 heredados, y conserva el hash almacenado.
 
 ## Consulta de registros
 
